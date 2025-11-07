@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQueue - Pasig City Health Stations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">HealthQueue</h1>
+                    <p class="text-gray-600">Pasig City Health Stations Queue Management</p>
+                </div>
+                <div class="space-x-4">
+                    <button id="patientViewBtn" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition">
+                        Patient View
+                    </button>
+                    <button id="adminViewBtn" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+                        Admin View
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Patient View -->
+        <div id="patientView" class="space-y-6">
+            <div class="text-center">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-2">Book Your Health Station Visit</h2>
+                <p class="text-gray-600">Select a barangay health station below to book your slot</p>
+            </div>
+            
+            <div id="clinicsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Clinics will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="adminView" class="space-y-6 hidden">
+            <div class="text-center">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-2">Admin Panel</h2>
+                <p class="text-gray-600">Manage patient queues and appointments</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="mb-4">
+                    <label for="clinicSelect" class="block text-sm font-medium text-gray-700 mb-2">
+                        Select Health Station
+                    </label>
+                    <select id="clinicSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="">Choose a health station...</option>
+                    </select>
+                    <div class="flex items-center justify-between mt-2">
+                        <p id="clinicLoadingStatus" class="text-sm text-gray-500">
+                            Click "Load Clinics" to populate dropdown
+                        </p>
+                        <button 
+                            id="manualLoadBtn" 
+                            type="button"
+                            class="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition"
+                        >
+                            Load Clinics
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="adminClinicInfo" class="hidden">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                        <h3 id="adminClinicName" class="text-lg font-semibold text-blue-800"></h3>
+                        <p id="adminClinicHours" class="text-blue-600"></p>
+                        <p id="adminClinicCapacity" class="text-sm text-blue-500 mt-1"></p>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Today's Appointments</h3>
+                        <button id="refreshBtn" class="px-4 py-2 bg-primary text-white rounded hover:bg-blue-600 transition">
+                            Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="appointmentsList" class="space-y-3">
+                        <!-- Appointments will be loaded here -->
+                    </div>
+                    
+                    <div id="noAppointments" class="text-center py-8 text-gray-500 hidden">
+                        <p>No appointments scheduled for today</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Book a Slot</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="bookingForm">
+                <div class="mb-4">
+                    <p id="selectedClinicName" class="text-sm text-gray-600 mb-2"></p>
+                    <p id="selectedClinicHours" class="text-sm text-gray-500 mb-4"></p>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="patientName" class="block text-sm font-medium text-gray-700 mb-2">
+                        Patient's Full Name
+                    </label>
+                    <input 
+                        type="text" 
+                        id="patientName" 
+                        required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                        placeholder="Enter your full name"
+                    >
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button 
+                        type="button" 
+                        id="cancelBooking"
+                        class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit" 
+                        class="flex-1 px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-600 transition"
+                    >
+                        Book Slot
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Booking Confirmed!</h3>
+                
+                <div class="bg-gray-50 rounded-lg p-4 mb-4 text-left">
+                    <div class="space-y-2">
+                        <p><span class="font-medium">Clinic:</span> <span id="confirmClinicName"></span></p>
+                        <p><span class="font-medium">Patient:</span> <span id="confirmPatientName"></span></p>
+                        <p><span class="font-medium">Your Queue Number:</span> <span id="confirmQueueNumber" class="text-primary font-semibold"></span></p>
+                        <p><span class="font-medium">Confirmation Code:</span> <span id="confirmCode" class="text-primary font-semibold"></span></p>
+                    </div>
+                </div>
+                
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                    <p class="text-sm text-yellow-800">
+                        <strong>Important:</strong> Please show this confirmation code to the health station staff. 
+                        Arrive before <span id="confirmClinicClose"></span>.
+                    </p>
+                </div>
+                
+                <button 
+                    id="closeConfirmation"
+                    class="w-full px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-600 transition"
+                >
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-3">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <span class="text-gray-700">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="errorToast" class="fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentClinic = null;
+        let currentView = 'patient';
+
+        // DOM elements
+        const patientViewBtn = document.getElementById('patientViewBtn');
+        const adminViewBtn = document.getElementById('adminViewBtn');
+        const patientView = document.getElementById('patientView');
+        const adminView = document.getElementById('adminView');
+        const clinicsList = document.getElementById('clinicsList');
+        const clinicSelect = document.getElementById('clinicSelect');
+        const adminClinicInfo = document.getElementById('adminClinicInfo');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const appointmentsList = document.getElementById('appointmentsList');
+        const noAppointments = document.getElementById('noAppointments');
+
+        // Modal elements
+        const bookingModal = document.getElementById('bookingModal');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const errorToast = document.getElementById('errorToast');
+
+        // Form elements
+        const bookingForm = document.getElementById('bookingForm');
+        const patientNameInput = document.getElementById('patientName');
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadClinics();
+            setupEventListeners();
+            console.log('App initialized');
+        });
+
+        // Fallback function to initialize admin dropdown
+        function initializeAdminDropdown() {
+            const clinicNames = [
+                "Barangay Bagong Ilog Health Station",
+                "Barangay Bagong Katipunan Health Station", 
+                "Barangay Bambang Health Station",
+                "Barangay Buting Health Station",
+                "Barangay Caniogan Health Station",
+                "Barangay Dela Paz Health Station",
+                "Barangay Kalawaan Health Station",
+                "Barangay Kapasigan Health Station",
+                "Barangay Kapitolyo Health Station",
+                "Barangay Malinao Health Station",
+                "Barangay Manggahan Health Station",
+                "Barangay Maybunga Health Station",
+                "Barangay Oranbo Health Station",
+                "Barangay Palatiw Health Station",
+                "Barangay Pinagbuhatan Health Station",
+                "Barangay Pineda Health Station",
+                "Barangay Rosario Health Station",
+                "Barangay Sagad Health Station",
+                "Barangay San Antonio Health Station",
+                "Barangay San Joaquin Health Station",
+                "Barangay San Jose Health Station",
+                "Barangay San Miguel Health Station",
+                "Barangay San Nicolas Health Station",
+                "Barangay Santa Cruz Health Station",
+                "Barangay Santa Lucia Health Station",
+                "Barangay Santa Rosa Health Station",
+                "Barangay Santo Tomas Health Station",
+                "Barangay Santolan Health Station",
+                "Barangay Sumilang Health Station",
+                "Barangay Ugong Health Station"
+            ];
+
+            const clinicIds = [
+                "bagong-ilog", "bagong-katipunan", "bambang", "buting", "caniogan",
+                "dela-paz", "kalawaan", "kapasigan", "kapitolyo", "malinao",
+                "manggahan", "maybunga", "oranbo", "palatiw", "pinagbuhatan",
+                "pineda", "rosario", "sagad", "san-antonio", "san-joaquin",
+                "san-jose", "san-miguel", "san-nicolas", "santa-cruz", "santa-lucia",
+                "santa-rosa", "santo-tomas", "santolan", "sumilang", "ugong"
+            ];
+
+            if (clinicSelect) {
+                console.log('Initializing admin dropdown with fallback data...');
+                clinicSelect.innerHTML = '<option value="">Choose a health station...</option>';
+                for (let i = 0; i < clinicNames.length; i++) {
+                    const option = document.createElement('option');
+                    option.value = clinicIds[i];
+                    option.textContent = clinicNames[i];
+                    clinicSelect.appendChild(option);
+                }
+                console.log(`Added ${clinicNames.length} clinics to dropdown`);
+                
+                // Update status
+                const loadingStatus = document.getElementById('clinicLoadingStatus');
+                if (loadingStatus) {
+                    loadingStatus.textContent = 'Clinics loaded from local data';
+                    loadingStatus.className = 'text-sm text-green-500 mt-1';
+                }
+            } else {
+                console.error('clinicSelect element not found in initializeAdminDropdown');
+            }
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            // View switching
+            patientViewBtn.addEventListener('click', () => switchView('patient'));
+            adminViewBtn.addEventListener('click', () => switchView('admin'));
+
+            // Booking modal
+            document.getElementById('closeModal').addEventListener('click', closeBookingModal);
+            document.getElementById('cancelBooking').addEventListener('click', closeBookingModal);
+            bookingForm.addEventListener('submit', handleBooking);
+
+            // Confirmation modal
+            document.getElementById('closeConfirmation').addEventListener('click', closeConfirmationModal);
+
+            // Admin
+            clinicSelect.addEventListener('change', loadClinicAppointments);
+            refreshBtn.addEventListener('click', loadClinicAppointments);
+            document.getElementById('manualLoadBtn').addEventListener('click', loadClinicOptions);
+
+            // Close modals on outside click
+            bookingModal.addEventListener('click', (e) => {
+                if (e.target === bookingModal) closeBookingModal();
+            });
+            confirmationModal.addEventListener('click', (e) => {
+                if (e.target === confirmationModal) closeConfirmationModal();
+            });
+        }
+
+        // View switching
+        function switchView(view) {
+            currentView = view;
+            if (view === 'patient') {
+                patientView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                patientViewBtn.className = 'px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition';
+                adminViewBtn.className = 'px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition';
+            } else {
+                adminView.classList.remove('hidden');
+                patientView.classList.add('hidden');
+                adminViewBtn.className = 'px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition';
+                patientViewBtn.className = 'px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition';
+                
+                // Always initialize dropdown first, then try to load from API
+                if (clinicSelect) {
+                    // Start with fallback data immediately
+                    initializeAdminDropdown();
+                    
+                    // Then try to load from API
+                    setTimeout(() => {
+                        loadClinicOptions();
+                    }, 500);
+                } else {
+                    console.error('Clinic select element not found');
+                }
+            }
+        }
+
+        // API functions
+        async function loadClinics() {
+            showLoading(true);
+            try {
+                const response = await fetch('/api/clinics');
+                const clinics = await response.json();
+                renderClinics(clinics);
+            } catch (error) {
+                showError('Failed to load clinics');
+                console.error('Error loading clinics:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadClinicOptions() {
+            try {
+                console.log('Loading clinic options from API...');
+                
+                if (!clinicSelect) {
+                    throw new Error('Clinic select element not found');
+                }
+                
+                // First, ensure we have fallback data immediately
+                console.log('Initializing dropdown with fallback data');
+                initializeAdminDropdown();
+                
+                // Add a small delay to let server stabilize
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Update loading status
+                const loadingStatus = document.getElementById('clinicLoadingStatus');
+                if (loadingStatus) {
+                    loadingStatus.textContent = 'Loading available health stations from server...';
+                    loadingStatus.className = 'text-sm text-blue-500 mt-1';
+                }
+                
+                const response = await fetch('/api/clinics');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Add timeout to prevent hanging requests
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('Request timeout')), 5000)
+                );
+                
+                const clinics = await Promise.race([
+                    response.json(),
+                    timeoutPromise
+                ]);
+                console.log('Clinics loaded from API:', clinics.length);
+                
+                // Clear existing options
+                clinicSelect.innerHTML = '<option value="">Choose a health station...</option>';
+                
+                // Add clinic options
+                if (Array.isArray(clinics) && clinics.length > 0) {
+                    clinics.forEach((clinic, index) => {
+                        try {
+                            const option = document.createElement('option');
+                            option.value = clinic.id || '';
+                            option.textContent = clinic.name || `Clinic ${index + 1}`;
+                            clinicSelect.appendChild(option);
+                        } catch (err) {
+                            console.error('Error creating option for clinic:', clinic, err);
+                        }
+                    });
+                    console.log('Clinic options added from API successfully');
+                    
+                    // Update success status
+                    if (loadingStatus) {
+                        loadingStatus.textContent = `Loaded ${clinics.length} health stations from server`;
+                        loadingStatus.className = 'text-sm text-green-500 mt-1';
+                    }
+                } else {
+                    console.warn('No clinics found or invalid data format, keeping fallback data');
+                    if (loadingStatus) {
+                        loadingStatus.textContent = 'Server returned no data, using local data';
+                        loadingStatus.className = 'text-sm text-yellow-500 mt-1';
+                    }
+                }
+                
+            } catch (error) {
+                console.warn('Error loading clinic options:', error);
+                // Only show error popup for critical failures, not network timeouts
+                if (error.message && !error.message.includes('fetch') && !error.message.includes('network')) {
+                    showError('Failed to load clinic options from server. Using local data.');
+                }
+                
+                // Update status quietly without popup
+                const loadingStatus = document.getElementById('clinicLoadingStatus');
+                if (loadingStatus) {
+                    loadingStatus.textContent = 'Using local data. Server connection may be unavailable.';
+                    loadingStatus.className = 'text-sm text-yellow-600 mt-1';
+                }
+            }
+        }
+
+        async function loadClinicAppointments() {
+            const clinicId = clinicSelect.value;
+            if (!clinicId) {
+                adminClinicInfo.classList.add('hidden');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const response = await fetch(`/api/admin/appointments?clinicId=${clinicId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    renderAdminClinicInfo(data.clinic);
+                    renderAppointments(data.appointments);
+                    adminClinicInfo.classList.remove('hidden');
+                } else {
+                    showError(data.error || 'Failed to load appointments');
+                }
+            } catch (error) {
+                console.warn('Error loading appointments:', error);
+                // Show a more user-friendly error without popup for network issues
+                if (error.message && (error.message.includes('fetch') || error.message.includes('network'))) {
+                    adminClinicInfo.innerHTML = '<p class="text-gray-500">Unable to connect to server. Please check your connection and try again.</p>';
+                } else {
+                    showError('Failed to load appointments');
+                }
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function updateAppointmentStatus(appointmentId, status) {
+            showLoading(true);
+            try {
+                const response = await fetch(`/api/admin/appointments/${appointmentId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status })
+                });
+
+                if (response.ok) {
+                    loadClinicAppointments(); // Reload the appointments
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Failed to update appointment');
+                }
+            } catch (error) {
+                showError('Failed to update appointment');
+                console.error('Error updating appointment:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Rendering functions
+        function renderClinics(clinics) {
+            clinicsList.innerHTML = '';
+            
+            clinics.forEach(clinic => {
+                const clinicCard = document.createElement('div');
+                clinicCard.className = 'bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition';
+                
+                const isFull = clinic.bookedSlots >= clinic.dailyCapacity;
+                const waitTimeText = clinic.estimatedWaitTime > 0 
+                    ? `${clinic.estimatedWaitTime} minutes` 
+                    : 'No wait time';
+                
+                clinicCard.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">${clinic.name}</h3>
+                        <p class="text-sm text-gray-600 mb-1">
+                            <span class="font-medium">Hours:</span> ${clinic.operatingHours}
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            <span class="font-medium">Current Queue:</span> 
+                            <span class="${isFull ? 'text-red-600' : 'text-primary'}">
+                                ${clinic.bookedSlots} / ${clinic.dailyCapacity} patients
+                            </span>
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            <span class="font-medium">Est. Wait Time:</span> ${waitTimeText}
+                        </p>
+                    </div>
+                    
+                    <button 
+                        onclick="openBookingModal('${clinic.id}', '${clinic.name}', '${clinic.operatingHours}')"
+                        ${isFull ? 'disabled' : ''}
+                        class="w-full px-4 py-2 ${isFull 
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+                            : 'bg-primary text-white hover:bg-blue-600'
+                        } rounded-md transition"
+                    >
+                        ${isFull ? 'Full for Today' : 'Book a Slot'}
+                    </button>
+                `;
+                
+                clinicsList.appendChild(clinicCard);
+            });
+        }
+
+        function renderAdminClinicInfo(clinic) {
+            document.getElementById('adminClinicName').textContent = clinic.name;
+            document.getElementById('adminClinicHours').textContent = `Hours: ${clinic.operatingHours}`;
+            document.getElementById('adminClinicCapacity').textContent = 
+                `Booked: ${clinic.bookedSlots} / ${clinic.dailyCapacity} patients`;
+        }
+
+        function renderAppointments(appointments) {
+            appointmentsList.innerHTML = '';
+            
+            if (appointments.length === 0) {
+                noAppointments.classList.remove('hidden');
+                return;
+            }
+            
+            noAppointments.classList.add('hidden');
+            
+            appointments.forEach(appointment => {
+                const appointmentCard = document.createElement('div');
+                appointmentCard.className = 'bg-gray-50 rounded-lg p-4 flex items-center justify-between';
+                
+                const statusColor = appointment.status === 'booked' ? 'text-blue-600' : 
+                                   appointment.status === 'completed' ? 'text-green-600' : 'text-red-600';
+                
+                appointmentCard.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-primary">#${appointment.slotNumber}</div>
+                            <div class="text-xs text-gray-500">Queue Slot</div>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800">${appointment.patientName}</p>
+                            <p class="text-sm text-gray-600">Code: ${appointment.confirmationCode}</p>
+                            <p class="text-xs ${statusColor}">Status: ${appointment.status.toUpperCase()}</p>
+                        </div>
+                    </div>
+                    
+                    ${appointment.status === 'booked' ? `
+                        <div class="flex space-x-2">
+                            <button 
+                                onclick="updateAppointmentStatus('${appointment.id}', 'completed')"
+                                class="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition"
+                            >
+                                Complete
+                            </button>
+                            <button 
+                                onclick="updateAppointmentStatus('${appointment.id}', 'cancelled')"
+                                class="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                
+                appointmentsList.appendChild(appointmentCard);
+            });
+        }
+
+        // Modal functions
+        function openBookingModal(clinicId, clinicName, clinicHours) {
+            currentClinic = { id: clinicId, name: clinicName, hours: clinicHours };
+            document.getElementById('selectedClinicName').textContent = clinicName;
+            document.getElementById('selectedClinicHours').textContent = `Operating Hours: ${clinicHours}`;
+            patientNameInput.value = '';
+            bookingModal.classList.remove('hidden');
+            patientNameInput.focus();
+        }
+
+        function closeBookingModal() {
+            bookingModal.classList.add('hidden');
+            currentClinic = null;
+        }
+
+        function closeConfirmationModal() {
+            confirmationModal.classList.add('hidden');
+            // Refresh the clinics to show updated queue status
+            loadClinics();
+        }
+
+        // Booking function
+        async function handleBooking(e) {
+            e.preventDefault();
+            
+            if (!currentClinic) return;
+            
+            const patientName = patientNameInput.value.trim();
+            if (!patientName) {
+                showError('Please enter your full name');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/api/book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        clinicId: currentClinic.id,
+                        patientName: patientName
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    closeBookingModal();
+                    showConfirmation(data.appointment);
+                } else {
+                    showError(data.error || 'Booking failed');
+                }
+            } catch (error) {
+                showError('Booking failed. Please try again.');
+                console.error('Error booking:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showConfirmation(appointment) {
+            document.getElementById('confirmClinicName').textContent = appointment.clinicName;
+            document.getElementById('confirmPatientName').textContent = appointment.patientName;
+            document.getElementById('confirmQueueNumber').textContent = appointment.slotNumber;
+            document.getElementById('confirmCode').textContent = appointment.confirmationCode;
+            document.getElementById('confirmClinicClose').textContent = appointment.clinicOperatingHours.split(' - ')[1];
+            
+            confirmationModal.classList.remove('hidden');
+        }
+
+        // UI helper functions
+        function showLoading(show) {
+            if (show) {
+                loadingSpinner.classList.remove('hidden');
+            } else {
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            errorToast.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                errorToast.classList.add('translate-x-full');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

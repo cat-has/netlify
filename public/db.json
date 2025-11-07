@@ -1,0 +1,185 @@
+{
+  "clinics": [
+    {
+      "id": "bagong-ilog",
+      "name": "Barangay Bagong Ilog Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "bagong-katipunan",
+      "name": "Barangay Bagong Katipunan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "bambang",
+      "name": "Barangay Bambang Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "buting",
+      "name": "Barangay Buting Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "caniogan",
+      "name": "Barangay Caniogan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "dela-paz",
+      "name": "Barangay Dela Paz Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "kalawaan",
+      "name": "Barangay Kalawaan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "kapasigan",
+      "name": "Barangay Kapasigan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "kapitolyo",
+      "name": "Barangay Kapitolyo Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "malinao",
+      "name": "Barangay Malinao Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "manggahan",
+      "name": "Barangay Manggahan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "maybunga",
+      "name": "Barangay Maybunga Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "oranbo",
+      "name": "Barangay Oranbo Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "palatiw",
+      "name": "Barangay Palatiw Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "pinagbuhatan",
+      "name": "Barangay Pinagbuhatan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "pineda",
+      "name": "Barangay Pineda Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "rosario",
+      "name": "Barangay Rosario Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "sagad",
+      "name": "Barangay Sagad Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "san-antonio",
+      "name": "Barangay San Antonio Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "san-joaquin",
+      "name": "Barangay San Joaquin Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "san-jose",
+      "name": "Barangay San Jose Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "san-miguel",
+      "name": "Barangay San Miguel Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "san-nicolas",
+      "name": "Barangay San Nicolas Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "santa-cruz",
+      "name": "Barangay Santa Cruz Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "santa-lucia",
+      "name": "Barangay Santa Lucia Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "santa-rosa",
+      "name": "Barangay Santa Rosa Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "santo-tomas",
+      "name": "Barangay Santo Tomas Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "santolan",
+      "name": "Barangay Santolan Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "sumilang",
+      "name": "Barangay Sumilang Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    },
+    {
+      "id": "ugong",
+      "name": "Barangay Ugong Health Station",
+      "dailyCapacity": 50,
+      "operatingHours": "8:00 AM - 3:00 PM"
+    }
+  ],
+  "appointments": []
+}

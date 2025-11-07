@@ -1,0 +1,27 @@
+{
+  "name": "healthqueue-netlify",
+  "version": "2.0.0",
+  "description": "HealthQueue - Patient Queue Management System for Netlify",
+  "main": "netlify/functions/api.js",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Build completed'",
+    "serve": "netlify serve"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "@netlify/blobs": "^6.3.0",
+    "serverless-http": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "healthcare",
+    "queue-management",
+    "netlify",
+    "serverless"
+  ],
+  "author": "MiniMax Agent",
+  "license": "MIT"
+}
